@@ -1,0 +1,15 @@
+{
+  "name": "embody-playwright-sample",
+  "private": true,
+  "description": "Playwright tests for the Embody TestApp To-Do, runnable locally or on TestMu Embody cloud Chrome",
+  "scripts": {
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop-chromium",
+    "test:mobile": "playwright test --project=mobile-chromium",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report results/latest/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
