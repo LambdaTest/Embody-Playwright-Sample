@@ -29,7 +29,8 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL.endsWith('/') ? BASE_URL : `${BASE_URL}/`,
     locale: 'en-US',
-    trace: 'retain-on-failure',
+    // Playwright stores the raw connect call, URL included, in traces; a CDP URL can hold a token.
+    trace: process.env.CDP_ENDPOINT ? 'off' : 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: process.env.VIDEO ? 'retain-on-failure' : 'off',
     // Optional local browser binary, e.g. an installed Chrome. Ignored for remote browsers.

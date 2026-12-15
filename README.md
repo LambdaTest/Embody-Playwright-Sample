@@ -54,7 +54,7 @@ How it works and what to know:
 - **Billing.** Sessions are charged for each connected minute. Closing the worker's browser at the end of the run ends the session; time waiting in the queue is free.
 - **No tunnel needed.** The app is public. To test a local build instead, start a LambdaTest Tunnel and run with `EMBODY_CAPABILITIES='{"tunnel":true,"tunnelName":"<name>"}'` and `BASE_URL=http://localhost:4173/Embody-TestApp-Todo/`.
 
-Any other remote Chromium works too: set `CDP_ENDPOINT` to its `ws://`, `wss://` or `http://` CDP address instead of `EMBODY=1`. If that address is one shared browser (for example a Chrome started with `--remote-debugging-port`), keep `WORKERS=1`: two Playwright connections to the same browser override each other's emulation settings, such as dark mode and phone layout.
+Any other remote Chromium works too: set `CDP_ENDPOINT` to its `ws://`, `wss://` or `http://` CDP address instead of `EMBODY=1`. If that address is one shared browser (for example a Chrome started with `--remote-debugging-port`), keep `WORKERS=1`: two Playwright connections to the same browser override each other's emulation settings, such as dark mode and phone layout. Traces are off for `CDP_ENDPOINT` runs, because Playwright would store the endpoint URL (which can hold a token) in them.
 
 ## The app under test
 
