@@ -25,6 +25,7 @@ MASK='for my $k (qw(MASK_1 MASK_2 MASK_3)) { my $v = $ENV{$k} // ""; s/\Q$v\E/<h
 
 set +e
 npx playwright test "$@" 2>&1 | perl -pe "$MASK" | tee "$RESULTS_DIR/run.log"
+status=${PIPESTATUS[0]}
 set -e
 
 find "$RESULTS_DIR" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -o -name '*.txt' \) -print0 \
@@ -32,3 +33,4 @@ find "$RESULTS_DIR" -type f \( -name '*.json' -o -name '*.md' -o -name '*.log' -
 
 node scripts/summarize.mjs "$RESULTS_DIR/report.json" > "$RESULTS_DIR/summary.md"
 echo "Summary: $RESULTS_DIR/summary.md   HTML report: npx playwright show-report $RESULTS_DIR/html"
+exit "$status"

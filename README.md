@@ -16,6 +16,8 @@ npx playwright install chromium        # or set CHROME_PATH to an installed Chro
 npm run test:smoke                     # the smoke tests only
 ```
 
+Reports land in `results/<date-time>-<local|embody|cdp>/`, for example `results/2026-12-15-2039-local/`.
+
 Each run writes `summary.md` (totals, results by feature, failures, known app issues), `report.json`, `run.log` and an HTML report (`npx playwright show-report results/<run>/html`).
 
 ## Run on TestMu Embody
@@ -35,7 +37,7 @@ Each run writes `summary.md` (totals, results by feature, failures, known app is
    EMBODY=1 ./run.sh
    ```
 
-3. Optional browser settings go in `EMBODY_CAPABILITIES` as JSON:
+3. Optional browser settings go in `EMBODY_CAPABILITIES` as JSON. In `.env`, wrap the JSON in single quotes (`EMBODY_CAPABILITIES='{"geoLocation":"DE"}'`), or the shell drops the double quotes:
 
    ```bash
    EMBODY=1 EMBODY_CAPABILITIES='{"geoLocation":"DE"}' ./run.sh       # visit from Germany

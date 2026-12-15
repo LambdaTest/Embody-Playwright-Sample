@@ -12,9 +12,23 @@ export function remoteBrowserMode(): 'embody' | 'cdp' | null {
   return null;
 }
 
+// A connect error can echo the endpoint URL or request headers, so report only the HTTP status.
+function statusOnly(target: string, secret: string) {
+  return (e: unknown): never => {
+    const status = String((e as Error)?.message).match(/WebSocket error: \S+ (\d{3})\b/)?.[1];
+    throw new Error(
+      status
+        ? `${target} refused the connection: HTTP ${status}`
+        : `Could not connect to ${target} (details withheld: they can contain ${secret})`,
+    );
+  };
+}
+
 export async function connectRemoteBrowser(playwright: PlaywrightWorkerArgs['playwright']): Promise<Browser> {
   if (remoteBrowserMode() === 'cdp') {
-    return playwright.chromium.connectOverCDP(process.env.CDP_ENDPOINT!, { timeout: 120_000 });
+    return playwright.chromium
+      .connectOverCDP(process.env.CDP_ENDPOINT!, { timeout: 120_000 })
+      .catch(statusOnly('CDP_ENDPOINT', 'its URL and token'));
   }
 
   const user = process.env.LT_USERNAME;
@@ -28,14 +42,8 @@ export async function connectRemoteBrowser(playwright: PlaywrightWorkerArgs['pla
   const url = `${EMBODY_ENDPOINT}?capabilities=${encodeURIComponent(capabilities)}`;
   const headers = { Authorization: `Basic ${Buffer.from(`${user}:${accessKey}`).toString('base64')}` };
 
-  // A connect error can echo the request headers, so report only the HTTP status.
   // The 120 s timeout covers the queue when every warm browser is busy.
-  return playwright.chromium.connectOverCDP(url, { headers, timeout: 120_000 }).catch((e: unknown) => {
-    const status = String((e as Error)?.message).match(/WebSocket error: \S+ (\d{3})\b/)?.[1];
-    throw new Error(
-      status
-        ? `TestMu Embody refused the connection: HTTP ${status}`
-        : 'Could not connect to TestMu Embody (details withheld: they can contain the access key)',
-    );
-  });
+  return playwright.chromium
+    .connectOverCDP(url, { headers, timeout: 120_000 })
+    .catch(statusOnly('TestMu Embody', 'the access key'));
 }
